@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {modules} from '../js/modules/index.js';
+import {SimulationClock,defaultsFor} from '../js/engine/clock.js';
+const [inertia,force,reaction,projectile]=modules;
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} ≠ ${b}`);
+test('inertia conserves velocity without friction',()=>{const s=inertia.sample({speed:5,friction:0},6);near(s.x,30);near(s.v,5);near(s.a,0);});
+test('kinetic friction stops motion without reversing',()=>{const s=inertia.sample({speed:5,friction:.5},6);near(s.x,25/(2*.5*9.81));near(s.v,0);near(s.a,0);});
+test('second law exact acceleration and position',()=>{const s=force.sample({force:12,mass:3},4);near(s.a,4);near(s.v,16);near(s.x,32);});
+test('third law opposite momentum during push and drift',()=>{const p={left:2,right:4,force:8};for(const t of [0,.5,1,2,5]){const s=reaction.sample(p,t);near(s.momentum,0);near(2*s.x1+4*s.x2,0);}near(reaction.sample(p,.5).f,8);near(reaction.sample(p,1).f,0);near(reaction.sample(p,5).x1,-18);});
+test('projectile analytical flight time, apex, range and gravity',()=>{const p={speed:15,angle:45,gravity:9.81};const d=projectile.duration(p);near(d,2*15*Math.sin(Math.PI/4)/9.81);near(projectile.sample(p,d).y,0);near(projectile.sample(p,d).x,225/9.81);near(projectile.sample(p,d/2).vy,0);assert.ok(projectile.duration({...p,gravity:1.62})>d);});
+test('clock seek, pause, speed and completion',()=>{const c=new SimulationClock(4);c.start();c.rate=2;c.tick(.5);near(c.time,1);c.pause();c.tick(2);near(c.time,1);c.seek(3.9);c.start();c.tick(1);near(c.time,4);assert.equal(c.running,false);c.start();near(c.time,0);});
+test('all parameter corners produce finite states and stable metrics',()=>{for(const m of modules){const p=defaultsFor(m);const combos=2**m.parameters.length;for(let i=0;i<combos;i++){m.parameters.forEach((x,j)=>p[x.id]=i&(1<<j)?x.max:x.min);const d=m.duration(p);assert.ok(Number.isFinite(d)&&d>0);for(const t of [0,d/2,d]){const s=m.sample(p,t);for(const n of Object.values(s))assert.ok(Number.isFinite(n));for(const [,n] of m.metrics(s))assert.ok(Number.isFinite(n));}}}});

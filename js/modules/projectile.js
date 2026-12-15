@@ -1,0 +1,12 @@
+import {colors,scaleBar} from '../engine/svg.js';
+const radians=d=>d*Math.PI/180;
+export const projectile={
+ id:'projectile',title:'Gravity · Projectile motion',short:'Projectile motion',intro:'Launch a ball and explore how gravity changes its flight.',formula:'y = vᵧt − ½gt²',
+ parameters:[{id:'speed',label:'Launch speed',min:2,max:30,step:1,default:15,unit:'m/s'},{id:'angle',label:'Launch angle',min:5,max:90,step:5,default:45,unit:'°'},{id:'gravity',label:'Gravity',min:1.6,max:25,step:0.01,default:9.81,unit:'m/s²',presets:[{label:'Moon',value:1.62},{label:'Earth',value:9.81},{label:'Mars',value:3.71}]}],
+ duration:p=>2*p.speed*Math.sin(radians(p.angle))/p.gravity,
+ sample(p,t){const vx=p.speed*Math.cos(radians(p.angle)),vy0=p.speed*Math.sin(radians(p.angle));const flight=this.duration(p),time=Math.min(t,flight);return{x:vx*time,y:Math.max(0,vy0*time-.5*p.gravity*time*time),vx,vy:vy0-p.gravity*time,v:Math.hypot(vx,vy0-p.gravity*time)};},
+ metrics:s=>[['Horizontal distance',s.x,'m'],['Height',s.y,'m'],['Speed',s.v,'m/s'],['Vertical velocity',s.vy,'m/s']],
+ explain:()=> 'Gravity pulls the ball downward while its horizontal velocity stays constant. Less gravity gives the ball more time in the air. On level ground with no air resistance, a 45° launch gives the greatest horizontal range.',
+ assumptions:'Ideal projectile; no air resistance; launch and landing at the same height. Measurements at landing are immediately before impact.',
+ render(s,p,state,t){const end=this.duration(p),range=this.sample(p,end).x,peak=this.sample(p,end/2).y,scale=Math.min(530/Math.max(25,range),185/Math.max(10,peak));const ox=75,oy=260;for(let i=0;i<=5;i++){const y=oy-i*40;s.line(45,y,675,y,{class:'gridline'});}s.track(oy+9); const points=(until)=>Array.from({length:61},(_,i)=>{const v=this.sample(p,until*i/60);return `${i?'L':'M'}${ox+v.x*scale},${oy-v.y*scale}`;}).join(' ');s.path(points(end),{class:'predicted'});if(t>0)s.path(points(t),{class:'trail',style:'stroke-width:3;stroke-dasharray:none'});const x=ox+state.x*scale,y=oy-state.y*scale;s.circle(x,y,8,{fill:colors.coral,stroke:colors.ink,'stroke-width':2});if(t<end){const f=42/Math.max(p.speed,1);s.arrow(x,y,state.vx*f,-state.vy*f,colors.blue);s.arrow(x,y+10,0,Math.min(45,15+p.gravity),colors.green);}s.text(45,35,'Velocity',{style:`fill:${colors.blue}`,class:'vector-label'});s.text(155,35,'Gravity',{style:`fill:${colors.green}`,class:'vector-label'});s.text(675,35,'Dashed: predicted path',{'text-anchor':'end',class:'tiny'});scaleBar(s,scale,540,305);}
+};

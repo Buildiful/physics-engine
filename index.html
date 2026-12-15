@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173954">
+  <meta name="description" content="Explore forces, motion and gravity in a free interactive physics simulator.">
+  <title>Physics Engine by Buildiful®</title>
+  <link rel="icon" href="./assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./js/theme.js"></script>
+  <script type="module" src="./js/app.js"></script>
+  <script defer src="./js/buildiful-analytics.js"
+    data-measurement-id="G-TG14RBXLTF"
+    data-tool-name="Physics Engine"
+    data-privacy-url="./privacy.html"
+    data-events="simulation_start,module_select"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href="https://buildiful.com/" aria-label="Buildiful® website">
+          <img src="./assets/buildiful-logo-white.png" alt="Buildiful®">
+        </a>
+        <span class="divider" aria-hidden="true"></span>
+        <a class="tool-name" href="https://buildiful.github.io/physics-engine/" aria-current="page">Physics Engine</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"></button>
+      </div>
+    </header>
+    <main class="main">
+      <div class="experiment-picker"><label for="experiment">Experiment</label><select id="experiment"></select></div>
+      <div class="workspace">
+        <section class="panel settings" aria-labelledby="settings-heading">
+          <h2 id="settings-heading">Settings</h2>
+          <div id="parameters"></div>
+          <button class="secondary defaults" id="defaults" type="button">Restore defaults</button>
+          <p class="small muted">Changing settings resets the experiment.</p>
+        </section>
+        <section class="panel simulation" aria-labelledby="experiment-title">
+          <div class="scene-heading"><div><h1 id="experiment-title"></h1><p id="intro" class="muted"></p></div><span id="formula" class="formula"></span></div>
+          <div class="stage"><svg id="scene" viewBox="0 0 720 350" role="img" aria-labelledby="scene-title" xmlns="http://www.w3.org/2000/svg"></svg></div>
+          <p class="scale-note small muted">Scene scale adapts to fit; arrows show direction.</p>
+          <div id="metrics" class="metrics" aria-label="Simulation measurements"></div>
+          <div class="timeline"><label for="timeline">Time <output id="time-output">0.00 s</output></label><input id="timeline" type="range" min="0" max="6" step="0.001" value="0"></div>
+          <div class="transport"><button id="play" type="button">▶ Start</button><button id="step" class="secondary" type="button">Step +0.1 s</button><button id="reset" class="secondary" type="button">↺ Reset</button><label class="speed-label" for="speed">Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+          <div class="explain"><h2>What’s happening?</h2><p id="explanation"></p><p id="assumptions" class="small muted"></p></div>
+        </section>
+      </div>
+      <noscript><p>Enable JavaScript to use the simulator.</p></noscript>
+    </main>
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>Built by <a href="https://buildiful.com/">Buildiful®</a></span>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://buildiful.github.io/">More Tools</a>
+          <a href="./privacy.html">Privacy</a>
+          <span>v1.0.0</span>
+        </nav>
+      </div>
+    </footer>
+  </div>
+  <div id="analyticsConsentRoot"></div>
+</body>
+</html>
